@@ -72,6 +72,6 @@ jobs:
             const [p] = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
             const files = p.files.map((f) => f.path)
             for (const f of ['src/index.ts', 'dist/index.d.ts', 'src/deployments.ts', 'package.json']) if (!files.includes(f)) { console.error('missing from the tarball:', f); process.exit(1) }
-            const stray = files.filter((f) => !/^(src\\/|dist\\/|package\\.json\$|LICENSE\$|README\\.md\$|CHANGELOG\\.md\$|SECURITY\\.md\$)/.test(f))
+            const stray = files.filter((f) => !/^(src\\/|dist\\/|schemas\\/|package\\.json\$|LICENSE\$|README\\.md\$|CHANGELOG\\.md\$|SECURITY\\.md\$)/.test(f))
             if (stray.length) { console.error('unexpected files in the tarball:', stray); process.exit(1) }
           "
