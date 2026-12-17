@@ -51,6 +51,10 @@ export {
 // The unions of struct and event-struct names that `accessGateType` accepts.
 export type { AccessGateStruct, AccessGateEventStruct } from './typeNames.js'
 
+// The portable gate settings (FU-0186): a versioned JSON document of a gate's on-chain configuration, with a reader that refuses anything it cannot fully check.
+export { GATE_SETTINGS_SCHEMA, GateSettingsFormatError, gateSettingsToJson, parseGateSettingsJson } from './export.js'
+export type { GateSettings, GateSettingsContext } from './export.js'
+
 // Ownership reads: does this address hold a pass? `ownsAccessNft` is the authorisation check; it counts only usable passes unless told otherwise.
 export {
   // `MAX_OWNED_PAGES` bounds a listing: more pages than this is an error, never a silently short list.

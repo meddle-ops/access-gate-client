@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meddleware.dev/schemas/access-gate-settings-1.schema.json",
+  "title": "Access gate settings, version 1",
+  "description": "The on-chain configuration of one access gate, as exported by @meddleware/access-gate-client. Public chain state: nothing secret (the AdminCap id names a capability, it does not grant it). A u64 is written as a decimal string.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "exportedAt", "gateId", "adminCapId", "priceMist", "paymentRecipient", "defaultUses", "soulbound", "autoBurnAtZero", "paused", "frozen", "nftName", "nftImageUrl", "nftDescription", "policy", "lockedCommission", "freeFeePaid"],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "u64": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,19})$", "description": "A u64 as a decimal string (at most 18446744073709551615)." }
+  },
+  "properties": {
+    "schema": { "const": "meddleware.access-gate-settings/1" },
+    "exportedAt": { "type": "string", "format": "date-time", "pattern": "Z$", "description": "RFC 3339, UTC." },
+    "network": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,30}$" },
+    "gateId": { "$ref": "#/$defs/id", "description": "The shared Gate object." },
+    "adminCapId": { "$ref": "#/$defs/id" },
+    "priceMist": { "$ref": "#/$defs/u64", "description": "0 = free." },
+    "paymentRecipient": { "$ref": "#/$defs/id", "description": "Receives the operator share of each paid purchase." },
+    "defaultUses": { "$ref": "#/$defs/u64", "description": "0 = unlimited passes; N = single-use passes with N uses." },
+    "soulbound": { "type": "boolean" },
+    "autoBurnAtZero": { "type": "boolean" },
+    "paused": { "type": "boolean" },
+    "frozen": { "type": "boolean" },
+    "nftName": { "type": "string", "maxLength": 4096 },
+    "nftImageUrl": { "type": "string", "maxLength": 4096 },
+    "nftDescription": { "type": "string", "maxLength": 4096 },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["freezeRequiresUnpaused", "lockCommissionOnFreeze", "pauseBlocksDecryption", "pauseBlocksAccess"],
+      "properties": {
+        "freezeRequiresUnpaused": { "type": "boolean" },
+        "lockCommissionOnFreeze": { "type": "boolean" },
+        "pauseBlocksDecryption": { "type": "boolean" },
+        "pauseBlocksAccess": { "type": "boolean" }
+      }
+    },
+    "lockedCommission": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object", "additionalProperties": false, "required": ["bps", "minMist"], "properties": { "bps": { "$ref": "#/$defs/u64" }, "minMist": { "$ref": "#/$defs/u64" } } }
+      ]
+    },
+    "freeFeePaid": { "type": "boolean" }
+  }
+}

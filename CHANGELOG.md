@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-17
+
+### Added
+- The portable gate settings (FU-0186): `gateSettingsToJson` writes a gate's on-chain configuration (price, recipient, uses, soulbound, pause and freeze state, default pass look, policy, locked commission) as a versioned JSON document (`meddleware.access-gate-settings/1`) with every `u64` as an exact decimal string, and `parseGateSettingsJson` reads it back, refusing a file it cannot fully check (`GateSettingsFormatError`). Public chain state only; nothing secret. The format is published as `schemas/access-gate-settings.schema.json`.
+
 ## [0.0.17] - 2026-12-10
 
 - The recorded testnet deployment follows the republished `access_gate` (`@meddleware/access-gate-sui` 0.0.17, package `0xde8318d6…2b93`; FU-0244). The live read-path integration suite passes against it (37 passed, 13 skipped).
