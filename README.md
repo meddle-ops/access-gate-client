@@ -3,12 +3,12 @@
 [![npm](https://img.shields.io/npm/v/@meddleware/access-gate-client)](https://www.npmjs.com/package/@meddleware/access-gate-client)
 [![licence: 0BSD](https://img.shields.io/badge/licence-0BSD-blue)](LICENSE)
 
-The TypeScript client for the [`access_gate`](https://github.com/meddleware-org/access-gate-sui) Move
+The TypeScript client for the [`access_gate`](https://github.com/meddleware-hq/access-gate-sui) Move
 package: typed reads of gates, access NFTs and the platform config; typed events; transaction
 builders; abort messages; and the deployed package and object ids.
 
 It talks to a Sui full node over gRPC (`SuiGrpcClient` from `@mysten/sui`). The gateway challenge
-and proof wire protocol is in [`@meddleware/access-gate-gateway-client`](https://github.com/meddleware-org/access-gate-gateway-client).
+and proof wire protocol is in [`@meddleware/access-gate-gateway-client`](https://github.com/meddleware-hq/access-gate-gateway-client).
 
 ```bash
 npm install @meddleware/access-gate-client @mysten/sui

@@ -1,6 +1,6 @@
 # CLAUDE.md — @meddleware/access-gate-client
 
-The one client for the `access_gate` Move package (`meddleware-org/access-gate-sui`). Apps, the
+The one client for the `access_gate` Move package (`meddleware-hq/access-gate-sui`). Apps, the
 walrus-storage-kit composables and the access-gate Worker read and build `access_gate` through it. The
 gateway challenge/proof wire protocol stays in `@meddleware/access-gate-gateway-client`.
 
