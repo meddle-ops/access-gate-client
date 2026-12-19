@@ -8,6 +8,7 @@ This page lists what the project speaks today, what is planned, what was conside
 
 - Chain-native encodings, tested against the Move package's ABI
 - RFC 3339 times at the edges
+- A gate's settings as a versioned JSON file with a published JSON Schema (2020-12), exact u64 values, round-trip tested
 
 ## Planned
 
