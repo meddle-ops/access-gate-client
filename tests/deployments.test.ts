@@ -13,6 +13,17 @@ describe('deployments', () => {
     expect(ACCESS_GATE_DEPLOYMENTS.testnet).toBe(t)
   })
 
+  // The version record a UI prints and a later version selector reads: generation, on-chain version, toolchain and a list with the current generation.
+  it('records the generation, version and toolchain, and lists the current generation', () => {
+    const t = accessGateDeployment('testnet')
+    expect(Number.isInteger(t.generation) && t.generation >= 1).toBe(true)
+    expect(Number.isInteger(t.version) && t.version >= 1).toBe(true)
+    expect(t.toolchain).toMatch(/^\d+\.\d+\.\d+$/)
+    const current = t.generations.filter((g) => g.status === 'current')
+    expect(current).toHaveLength(1)
+    expect(current[0]).toEqual({ generation: t.generation, originalId: t.originalId, publishedAt: t.publishedAt, status: 'current' })
+  })
+
   // `Object.hasOwn` in the lookup is what makes these throw; a plain `[network]` would return a function.
   it('does not resolve Object prototype members as networks', () => {
     for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {

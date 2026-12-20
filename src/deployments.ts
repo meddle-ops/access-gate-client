@@ -4,12 +4,32 @@
 // Role: the one place this client learns which package and shared objects a network uses. A deployment that is not recorded here is an error, never a
 // guess (see `accessGateDeployment`). Exported through the `@meddleware/access-gate-client/deployments` subpath.
 
+/** One publication of the package: which generation, where it lives and whether it is the one in use. */
+export interface DeploymentGeneration {
+  /** The generation number (1 for the first publication). */
+  generation: number
+  /** Package id the types and events are defined at. */
+  originalId: string
+  /** The call target of that generation. */
+  publishedAt: string
+  /** `current` for the generation the client calls; `previous` for one kept only so existing objects can still be read. */
+  status: 'current' | 'previous'
+}
+
 /** One network's `access_gate` deployment. */
 export interface AccessGateDeployment {
   /** Package id the types and events are defined at (never changes across upgrades). */
   originalId: string
   /** Latest package version: the call target for transactions. */
   publishedAt: string
+  /** Which publication of the package this is (1 for the first; a new generation is a republish under a new package id). */
+  generation: number
+  /** The package's own version on chain (1 at the first publish, one more for each upgrade of the same package id). */
+  version: number
+  /** The Sui CLI version that built the published package. */
+  toolchain: string
+  /** Every recorded generation, newest data last; a version selector reads this. Today it holds the current generation only. */
+  generations: readonly DeploymentGeneration[]
   /** The shared `PlatformConfig` object. */
   platformConfigId: string
 }
@@ -19,6 +39,10 @@ export const ACCESS_GATE_DEPLOYMENTS = {
   testnet: {
     originalId: '0xde8318d68e0b61c07fc7f5313819243a4f6a1354f73448ab87247a34e91c2b93',
     publishedAt: '0xde8318d68e0b61c07fc7f5313819243a4f6a1354f73448ab87247a34e91c2b93',
+    generation: 1,
+    version: 1,
+    toolchain: '1.85.2',
+    generations: [{ generation: 1, originalId: '0xde8318d68e0b61c07fc7f5313819243a4f6a1354f73448ab87247a34e91c2b93', publishedAt: '0xde8318d68e0b61c07fc7f5313819243a4f6a1354f73448ab87247a34e91c2b93', status: 'current' }],
     platformConfigId: '0x8e4540ea9f5a4194d086eb3224755ba2b94de49d6399c41a5dee48c2e8e6d6dc',
   },
 } as const satisfies Record<string, AccessGateDeployment>
