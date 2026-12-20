@@ -1,0 +1,20 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@meddleware/access-gate-client",
+  "version": "0.0.19",
+  "license": "0BSD",
+  "exports": {
+    ".": "./src/index.ts",
+    "./deployments": "./src/deployments.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "schemas",
+      "README.md",
+      "LICENSE",
+      "CHANGELOG.md",
+      "jsr.json"
+    ]
+  }
+}
