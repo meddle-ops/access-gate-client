@@ -1,8 +1,9 @@
 name: Publish (npm)
 
 # Publishes the package to npmjs on a v* tag. Publication is gated on a
-# `verify` job that runs the same workflow as CI (audit, deployment ids, type-check, lint, tests,
-# declarations, package contents) on the exact tagged commit, so a broken tag never ships.
+# green run of the CI workflow (audit, deployment ids, type-check, lint, tests,
+# declarations, package contents) on the exact tagged commit
+# (`verify` reads that run; `ci` runs the workflow only when there is none), so a broken tag never ships.
 # Authentication uses npm OIDC trusted publishing — no long-lived NPM_TOKEN. The release steps are in the workspace's
 # PUBLISHING.md: tag, wait for this workflow, and re-run the failed job if Sigstore answers 500 or 409 (transient).
 
@@ -20,14 +21,31 @@ env:
   DO_NOT_TRACK: "1"
 
 jobs:
-  # The whole CI workflow, on the tagged commit.
+  # A release needs a CI result for exactly this commit, and it reads it instead of running the checks again: the commit must be on main and `node-ci.yml` must
+  # have a successful run on it (require-green-ci.yml in the web-foundation repository explains). It reports instead of failing, so the job below can run the checks when
+  # there is no such run.
   verify:
-    name: Verify (CI checks)
+    name: Verify (CI is green on this commit)
+    permissions:
+      actions: read
+      contents: read
+    uses: meddleware-hq/web-foundation/.github/workflows/require-green-ci.yml@1592ba8e7f2c9a7a91f32931e57e829907c3e809 # a commit of meddleware-hq/web-foundation
+    with:
+      workflow: node-ci.yml
+      require: false
+
+  # Runs the whole CI only when the read above found no green run for this commit (a path filter skipped it, or the run was deleted): a tag is never released unchecked.
+  ci:
+    name: CI (no green run found)
+    needs: verify
+    if: ${{ needs.verify.outputs.green != 'true' }}
     uses: ./.github/workflows/node-ci.yml
 
   publish-npm:
     name: npmjs (@meddleware/access-gate-client)
-    needs: verify
+    needs: [verify, ci]
+    # Runs when the read or the fallback proved the commit green; a failure or a cancellation anywhere else still stops it.
+    if: ${{ !cancelled() && !failure() && (needs.verify.outputs.green == 'true' || needs.ci.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -86,7 +104,9 @@ jobs:
   # JSR in its own job, so the npm job's OIDC token is never in scope of the JSR CLI (and the reverse). It fails until the JSR package exists and is linked to this repository (the maintainer creates it); the npm job does not wait for it.
   publish-jsr:
     name: JSR (@meddleware/access-gate-client)
-    needs: verify
+    needs: [verify, ci]
+    # Runs when the read or the fallback proved the commit green; a failure or a cancellation anywhere else still stops it.
+    if: ${{ !cancelled() && !failure() && (needs.verify.outputs.green == 'true' || needs.ci.result == 'success') }}
     # A hosted runner: JSR's OIDC trust is for GitHub-hosted workflow runs.
     runs-on: ubuntu-latest
     # Read the code, and ask GitHub for an OIDC token; no other permission, and no stored token.
